@@ -1,0 +1,23 @@
+[project]
+name = "receiptlens"
+version = "0.1.0"
+description = "Turn a phone photo of a receipt into structured, self-verified JSON with classical computer vision and OCR."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Rohan Vinil" }]
+requires-python = ">=3.10"
+dependencies = ["opencv-python-headless>=4.8", "numpy>=1.24", "pillow>=10.0", "pytesseract>=0.3.10"]
+
+[project.optional-dependencies]
+demo = ["gradio>=4.0"]
+dev = ["pytest>=7.4", "matplotlib>=3.7"]
+
+[project.scripts]
+receiptlens = "receiptlens.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["receiptlens", "synth"]
