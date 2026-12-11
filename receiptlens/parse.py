@@ -24,6 +24,10 @@ from difflib import SequenceMatcher
 PRICE_RE = re.compile(r"(?P<price>-?\$?\s?\d{1,4}\s?[.,]\s?\d{2})\s*[A-Z|\])]?\s*$")
 TAX_RATE_RE = re.compile(r"(\d{1,2}(?:[.,]\d{1,3})?)\s?%")
 DATE_RE = re.compile(r"\b(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})\b")
+# loose form used after OCR clean-up: tolerates spaces and odd separators ("05 /12/2025", "05|12/2025")
+LOOSE_DATE_RE = re.compile(r"(?<!\d)(\d{1,2})\s?[/\-.|,]\s?(\d{1,2})\s?[/\-.|,]\s?(\d{4}|\d{2})(?!\d)")
+DIGIT_FIX = str.maketrans({"O": "0", "o": "0", "D": "0", "Q": "0", "I": "1", "l": "1", "i": "1",
+                           "S": "5", "s": "5", "B": "8", "Z": "2", "z": "2", "G": "6", "g": "9"})
 LETTER_FIX = str.maketrans({"0": "O", "1": "I", "5": "S", "8": "B", "|": "I", "$": "S"})
 
 SUMMARY_KEYS = {
@@ -79,6 +83,45 @@ def _keyword(label: str) -> str | None:
     return best if best_r >= 0.8 else None
 
 
+def _valid_date(mm: str, dd: str, yy: str) -> str | None:
+    yy = yy if len(yy) == 4 else f"20{yy}"
+    if 1 <= int(mm) <= 12 and 1 <= int(dd) <= 31 and 1990 <= int(yy) <= 2099:
+        return f"{int(mm):02d}/{int(dd):02d}/{yy}"
+    return None
+
+
+def _find_date(lines: list[str]) -> str | None:
+    """Find a MM/DD/YYYY date, tolerating common OCR confusions inside the date token.
+
+    Pass 1 looks for a clean date. Pass 2 repairs letter-for-digit swaps
+    ("O5/12/2O25", "05/l2/2025") in tokens that already look date-like, and
+    accepts sloppy separators. Pass 3 handles a "DATE" line whose separators
+    were lost entirely ("DATE 05122025").
+    """
+    for l in lines:
+        for m in DATE_RE.finditer(l):
+            if d := _valid_date(*m.groups()):
+                return d
+    for l in lines:
+        fixed = re.sub(r"\S*[\d/][\S]*", lambda t: t.group(0).translate(DIGIT_FIX)
+                       if sum(c.isdigit() for c in t.group(0)) >= 3 else t.group(0), l)
+        for m in LOOSE_DATE_RE.finditer(fixed):
+            if d := _valid_date(*m.groups()):
+                return d
+    for l in lines:
+        if _keyword_match(l, "DATE"):
+            rest = l.split(maxsplit=1)[1] if len(l.split()) > 1 else ""
+            digits = re.sub(r"\D", "", rest.split("TIME")[0].translate(DIGIT_FIX))
+            if len(digits) == 8 and (d := _valid_date(digits[:2], digits[2:4], digits[4:])):
+                return d
+    return None
+
+
+def _keyword_match(line: str, key: str) -> bool:
+    first = line.upper().split()[0] if line.split() else ""
+    return SequenceMatcher(None, first.translate(LETTER_FIX), key).ratio() >= 0.75
+
+
 def _clean_name(name: str) -> str:
     name = re.sub(r"\s{2,}", " ", name).strip(" .:-_*")
     return name
@@ -101,17 +144,10 @@ def parse_receipt(lines: list[str]) -> Receipt:
             r.merchant = _clean_name(" ".join(toks))
             break
 
-    for l in text_lines:
-        m = DATE_RE.search(l)
-        if m:
-            mm, dd, yy = m.groups()
-            yy = yy if len(yy) == 4 else f"20{yy}"
-            if 1 <= int(mm) <= 12 and 1 <= int(dd) <= 31:
-                r.date = f"{int(mm):02d}/{int(dd):02d}/{yy}"
-                break
+    r.date = _find_date(text_lines)
 
     # rows after the header (merchant / address / date) and before the totals
-    header_end = next((k for k, l in enumerate(text_lines) if DATE_RE.search(l)), min(2, len(text_lines) - 1))
+    header_end = next((k for k, l in enumerate(text_lines) if _find_date([l])), min(2, len(text_lines) - 1))
     seen_summary = False
     for k, l in enumerate(text_lines):
         m = PRICE_RE.search(l)
@@ -138,7 +174,7 @@ def parse_receipt(lines: list[str]) -> Receipt:
         if kind in ("subtotal", "tax", "total"):
             if getattr(r, kind) is None:
                 setattr(r, kind, price)
-        elif kind is None and not seen_summary and sum(c.isalpha() for c in label) >= 2 and not DATE_RE.search(l):
+        elif kind is None and not seen_summary and sum(c.isalpha() for c in label) >= 2 and _find_date([l]) is None:
             r.items.append(LineItem(_clean_name(label), price))
 
     _reconcile(r)

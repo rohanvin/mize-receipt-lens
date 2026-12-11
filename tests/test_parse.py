@@ -84,3 +84,17 @@ def test_empty_input():
 def test_merchant_strips_corner_noise():
     assert parse_receipt(["4 CAPITOL HILL COFFEE", "X 1.00"]).merchant == "CAPITOL HILL COFFEE"
     assert parse_receipt(["A STORE NAME", "X 1.00"]).merchant == "A STORE NAME"
+
+
+def test_date_survives_ocr_confusions():
+    for line, want in [("DATE O5/12/2O25 TIME 14:57", "05/12/2025"),
+                       ("DATE 05/l2/2025 TIME 14:57", "05/12/2025"),
+                       ("DATE 05 /12/ 2025  TIME 14:57", "05/12/2025"),
+                       ("DATE 05|12/2025 TIME 14:57", "05/12/2025"),
+                       ("DATE 05122025 TIME 14:57", "05/12/2025"),
+                       ("DATE 12/04/26", "12/04/2026")]:
+        assert parse_receipt(["SHOP", line, "X 1.00"]).date == want, line
+
+
+def test_prices_are_not_mistaken_for_dates():
+    assert parse_receipt(["SHOP", "OAT MILK 5.49", "TOTAL 5.49"]).date is None

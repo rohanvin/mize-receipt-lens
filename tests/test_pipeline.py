@@ -29,9 +29,10 @@ def test_detection_falls_back_on_blank_image():
 def test_end_to_end(seed):
     from receiptlens import scan
     photo, truth = generate_one(seed)
-    r = scan(photo, keep_stages=True).receipt
-    assert r.total == pytest.approx(truth.total)
-    assert r.merchant == truth.merchant
-    assert r.date == truth.date
-    assert r.validated
+    res = scan(photo, keep_stages=True)
+    r, ocr = res.receipt, f"\n--- OCR text ---\n{res.text}"
+    assert r.total == pytest.approx(truth.total), ocr
+    assert r.merchant == truth.merchant, ocr
+    assert r.date == truth.date, ocr
+    assert r.validated, ocr
     assert sorted(i.price for i in r.items) == pytest.approx(sorted(i["price"] for i in truth.items))
