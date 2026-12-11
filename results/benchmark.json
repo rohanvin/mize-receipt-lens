@@ -1,0 +1,118 @@
+{
+  "1.0": {
+    "Raw photo -> OCR": {
+      "receipts": 100,
+      "detection_iou": null,
+      "total_acc": 0.0,
+      "merchant_acc": 0.3,
+      "date_acc": 0.36,
+      "item_precision": 0.0,
+      "item_recall": 0.0,
+      "item_f1": 0.0,
+      "fully_correct": 0.0,
+      "validated_rate": 0.0,
+      "validated_precision": null,
+      "median_ms": 255.96710349998375
+    },
+    "+ detection & rectification": {
+      "receipts": 100,
+      "detection_iou": 0.984188927237489,
+      "total_acc": 0.67,
+      "merchant_acc": 0.79,
+      "date_acc": 0.81,
+      "item_precision": 0.8571428571428571,
+      "item_recall": 0.5331179321486268,
+      "item_f1": 0.6573705179282869,
+      "fully_correct": 0.16,
+      "validated_rate": 0.32,
+      "validated_precision": 0.46875,
+      "median_ms": 394.96274399982667
+    },
+    "+ illumination flattening": {
+      "receipts": 100,
+      "detection_iou": 0.984188927237489,
+      "total_acc": 0.9,
+      "merchant_acc": 0.99,
+      "date_acc": 1.0,
+      "item_precision": 0.9741219963031423,
+      "item_recall": 0.851373182552504,
+      "item_f1": 0.9086206896551724,
+      "fully_correct": 0.7,
+      "validated_rate": 0.79,
+      "validated_precision": 0.8860759493670886,
+      "median_ms": 1439.420347000123
+    },
+    "+ price re-read (full pipeline)": {
+      "receipts": 100,
+      "detection_iou": 0.984188927237489,
+      "total_acc": 0.97,
+      "merchant_acc": 0.99,
+      "date_acc": 1.0,
+      "item_precision": 0.9848484848484849,
+      "item_recall": 0.9450726978998385,
+      "item_f1": 0.9645507007419621,
+      "fully_correct": 0.9,
+      "validated_rate": 0.91,
+      "validated_precision": 0.989010989010989,
+      "median_ms": 1573.5904514999675
+    }
+  },
+  "1.5": {
+    "Raw photo -> OCR": {
+      "receipts": 100,
+      "detection_iou": null,
+      "total_acc": 0.0,
+      "merchant_acc": 0.15,
+      "date_acc": 0.15,
+      "item_precision": 0.0,
+      "item_recall": 0.0,
+      "item_f1": 0.0,
+      "fully_correct": 0.0,
+      "validated_rate": 0.0,
+      "validated_precision": null,
+      "median_ms": 227.86988849998124
+    },
+    "+ detection & rectification": {
+      "receipts": 100,
+      "detection_iou": 0.9800285263265122,
+      "total_acc": 0.48,
+      "merchant_acc": 0.6,
+      "date_acc": 0.63,
+      "item_precision": 0.8664122137404581,
+      "item_recall": 0.3667205169628433,
+      "item_f1": 0.5153234960272418,
+      "fully_correct": 0.1,
+      "validated_rate": 0.22,
+      "validated_precision": 0.45454545454545453,
+      "median_ms": 355.3127999998651
+    },
+    "+ illumination flattening": {
+      "receipts": 100,
+      "detection_iou": 0.9800285263265122,
+      "total_acc": 0.86,
+      "merchant_acc": 1.0,
+      "date_acc": 1.0,
+      "item_precision": 0.9582504970178927,
+      "item_recall": 0.778675282714055,
+      "item_f1": 0.8591800356506238,
+      "fully_correct": 0.63,
+      "validated_rate": 0.71,
+      "validated_precision": 0.8873239436619719,
+      "median_ms": 1386.4138710000589
+    },
+    "+ price re-read (full pipeline)": {
+      "receipts": 100,
+      "detection_iou": 0.9800285263265122,
+      "total_acc": 0.99,
+      "merchant_acc": 1.0,
+      "date_acc": 1.0,
+      "item_precision": 0.9597989949748744,
+      "item_recall": 0.925686591276252,
+      "item_f1": 0.9424342105263158,
+      "fully_correct": 0.76,
+      "validated_rate": 0.79,
+      "validated_precision": 0.9493670886075949,
+      "median_ms": 1692.7606169998626
+    }
+  }
+}
