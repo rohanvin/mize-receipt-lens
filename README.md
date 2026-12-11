@@ -2,7 +2,7 @@
 
 **Turn a phone photo of a receipt into structured, self-verified JSON — with classical computer vision, OCR, and a little arithmetic.**
 
-[![tests](https://github.com/rohanvin/receipt-lens/actions/workflows/tests.yml/badge.svg)](https://github.com/rohanvin/receipt-lens/actions/workflows/tests.yml)
+[![tests](https://github.com/rohanvin/mize-receipt-lens/actions/workflows/tests.yml/badge.svg)](https://github.com/rohanvin/mize-receipt-lens/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![OpenCV](https://img.shields.io/badge/OpenCV-classical%20CV-5C3EE8)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
@@ -82,7 +82,7 @@ sudo apt install tesseract-ocr      # Ubuntu / Debian
 # Windows: https://github.com/UB-Mannheim/tesseract/wiki
 
 # 2. Python deps
-git clone https://github.com/rohanvin/receipt-lens.git && cd receipt-lens
+git clone https://github.com/rohanvin/mize-receipt-lens.git && cd mize-receipt-lens
 pip install -r requirements.txt
 
 # 3. Scan a receipt
