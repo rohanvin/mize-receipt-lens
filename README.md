@@ -140,7 +140,7 @@ synth/generate.py       # synthetic receipt photos with exact ground truth
 scripts/benchmark.py    # accuracy benchmark + stage ablation
 scripts/make_figures.py # README figures
 app.py                  # Gradio demo
-tests/                  # 29 unit + end-to-end tests (run in CI)
+tests/                  # 30 unit + end-to-end tests (run in CI)
 ```
 
 ## Limitations & next steps

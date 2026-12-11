@@ -92,9 +92,15 @@ def test_date_survives_ocr_confusions():
                        ("DATE 05 /12/ 2025  TIME 14:57", "05/12/2025"),
                        ("DATE 05|12/2025 TIME 14:57", "05/12/2025"),
                        ("DATE 05122025 TIME 14:57", "05/12/2025"),
-                       ("DATE 12/04/26", "12/04/2026")]:
+                       ("DATE 12/04/26", "12/04/2026"),
+                       ("DATE 95/12/2025 TIME 14:57", "05/12/2025")]:  # 0 read as 9 (seen in CI)
         assert parse_receipt(["SHOP", line, "X 1.00"]).date == want, line
 
 
 def test_prices_are_not_mistaken_for_dates():
     assert parse_receipt(["SHOP", "OAT MILK 5.49", "TOTAL 5.49"]).date is None
+
+
+def test_unrepairable_date_is_not_guessed():
+    # month "38": no single confusable-digit swap gives a valid month, so no guess is made
+    assert parse_receipt(["SHOP", "DATE 38/12/2025", "X 1.00"]).date is None

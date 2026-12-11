@@ -90,10 +90,24 @@ def _valid_date(mm: str, dd: str, yy: str) -> str | None:
     return None
 
 
+def _repair_date(mm: str, dd: str, yy: str) -> str | None:
+    candidates = set()
+    for part in ("mm", "dd"):
+        val = mm if part == "mm" else dd
+        for k, ch in enumerate(val):
+            for alt in CONFUSABLE.get(ch, ""):
+                new = val[:k] + alt + val[k + 1:]
+                d = _valid_date(new, dd, yy) if part == "mm" else _valid_date(mm, new, yy)
+                if d:
+                    candidates.add(d)
+    return candidates.pop() if len(candidates) == 1 else None
+
+
 def _find_date(lines: list[str]) -> str | None:
     """Find a MM/DD/YYYY date, tolerating common OCR confusions inside the date token.
 
-    Pass 1 looks for a clean date. Pass 2 repairs letter-for-digit swaps
+    Pass 1 looks for a clean date. Pass 1b repairs an impossible date when a
+    single confusable-digit swap gives exactly one valid date. Pass 2 repairs letter-for-digit swaps
     ("O5/12/2O25", "05/l2/2025") in tokens that already look date-like, and
     accepts sloppy separators. Pass 3 handles a "DATE" line whose separators
     were lost entirely ("DATE 05122025").
@@ -101,6 +115,12 @@ def _find_date(lines: list[str]) -> str | None:
     for l in lines:
         for m in DATE_RE.finditer(l):
             if d := _valid_date(*m.groups()):
+                return d
+    # an impossible date ("95/12/2025"): accept it only if exactly one
+    # commonly-confused digit swap in the month or day makes it valid (9 -> 0 here)
+    for l in lines:
+        for m in DATE_RE.finditer(l):
+            if d := _repair_date(*m.groups()):
                 return d
     for l in lines:
         fixed = re.sub(r"\S*[\d/][\S]*", lambda t: t.group(0).translate(DIGIT_FIX)
